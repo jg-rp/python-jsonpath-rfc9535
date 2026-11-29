@@ -84,3 +84,52 @@ def test_issue_32() -> None:
 
     assert jsonpath.findall(expr, data) == ["Alice", "Charlie"]
     assert jsonpath.find(expr, data).values() == ["Alice", "Charlie"]
+
+
+def test_issue_37() -> None:
+    jsonpath.find("$" + ".a" * 1000, {})
+    jsonpath.find("$" + "..a" * 1000, {})
+
+
+def test_issue_38() -> None:
+    with pytest.raises(jsonpath.JSONPathOverflowError):
+        jsonpath.compile("$[?@ == 1e400]")
+
+
+def test_issue_39() -> None:
+    jsonpath.compile("$[?@ == 0e1]")
+    jsonpath.compile("$[?@ == 0E1]")
+    jsonpath.compile("$[?@ == 0e-0027]")
+
+    with pytest.raises(jsonpath.JSONPathSyntaxError):
+        jsonpath.compile("$[?@ == -01]")
+
+    with pytest.raises(jsonpath.JSONPathSyntaxError):
+        jsonpath.compile("$[?@ == -00.5]")
+
+    with pytest.raises(jsonpath.JSONPathSyntaxError):
+        jsonpath.compile("$[?@ == -01e1]")
+
+
+def test_issue_41() -> None:
+    # with pytest.raises(jsonpath.JSONPathSyntaxError):
+    #     jsonpath.compile("$[?(@.a)==1]")
+
+    # with pytest.raises(jsonpath.JSONPathSyntaxError):
+    #     jsonpath.compile("$[?(1)==1]")
+
+    with pytest.raises(jsonpath.JSONPathSyntaxError):
+        jsonpath.compile("$[?(@.a==1)==true]")
+
+    # with pytest.raises(jsonpath.JSONPathSyntaxError):
+    #     jsonpath.compile("$[?!!@]")
+
+
+def test_issue_40() -> None:
+    jsonpath.compile("$.a中")
+
+
+def test_issue_42() -> None:
+    # `length` must be compared
+    with pytest.raises(jsonpath.JSONPathTypeError):
+        jsonpath.compile("$[?!length(@)]")

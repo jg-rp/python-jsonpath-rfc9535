@@ -3,12 +3,16 @@ import re
 from ._tokens import *
 from .exceptions import JSONPathSyntaxError
 
+# These patterns deliberately accept some invalid numbers which are later
+# handled by the parser for better error messages.
 RE_FLOAT = re.compile(r"-?[0-9]+\.[0-9]+(?:[eE][+-]?[0-9]+)?|-?[0-9]+[eE]-[0-9]+")
 RE_INT = re.compile(r"-?[0-9]+")
 RE_INT_EXP = re.compile(r"-?[0-9]+[eE]\+?[0-9]+")
+
 RE_NAME = re.compile(
-    r"[\u0080-\uD7FF\uE000-\U0010FFFFa-zA-Z_][\u0080-\u10FFFF\uE000-\U0010FFFFa-zA-Z0-9_]*"
+    r"[\u0080-\uD7FF\uE000-\U0010FFFFa-zA-Z_][\u0080-\uD7FF\uE000-\U0010FFFFa-zA-Z0-9_]*"
 )
+
 RE_TRIVIA = re.compile(r"[ \n\r\t]+")
 
 

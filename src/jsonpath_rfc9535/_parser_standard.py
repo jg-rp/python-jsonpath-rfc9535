@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+import re
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, ClassVar
 
@@ -7,11 +9,22 @@ from ._ast import *
 from ._lexer import tokenize
 from ._parser import Parser_
 from ._tokens import *
-from .exceptions import JSONPathRecursionError, JSONPathSyntaxError
+from .exceptions import (
+    JSONPathOverflowError,
+    JSONPathRecursionError,
+    JSONPathSyntaxError,
+)
 from .query import JSONPathQuery
 
 if TYPE_CHECKING:
     from ._environment import JSONPathEnvironment
+
+
+_RE_FLOAT = re.compile(
+    r"-?([1-9][0-9]*|0)\.[0-9]+(?:[eE][+-]?[0-9]+)?|-?([1-9][0-9]*|0)[eE]-[0-9]+"
+)
+
+_RE_INT = re.compile(r"-?([1-9][0-9]*|0)([eE]\+?[0-9]+)?")
 
 
 class StandardParser(Parser_):
@@ -386,6 +399,7 @@ class StandardParser(Parser_):
     def parse_prefix_expression(self) -> Expression:
         token = self.eat(TOKEN_EXCLAMATION)
         expr = self.parse_filter_expression(precedence=self.PREC_PREFIX)
+        self.raise_for_not_compared(expr, expr[1])
         return (NOT_EXPR, span(token, expr[1]), expr)
 
     def parse_grouped_expression(self) -> Expression:
@@ -426,7 +440,8 @@ class StandardParser(Parser_):
         token = self.next()
         value = token_value(token, self.source)
 
-        if value.startswith("0") and len(value) > 1:
+        # Catch invalid integers here instead of the lexer for better error messages.
+        if not _RE_INT.fullmatch(value):
             raise JSONPathSyntaxError(
                 "invalid integer",
                 token,
@@ -438,13 +453,22 @@ class StandardParser(Parser_):
             return (INT_EXPR, token, int(value))
 
         # TOKEN_INTEGER does have an exponent, so cast to float first.
-        return (INT_EXPR, token, int(float(value)))
+        f = float(value)
+        if f == math.inf:
+            raise JSONPathOverflowError(
+                "cannot convert float infinity to integer",
+                token,
+                self.source,
+            )
+
+        return (INT_EXPR, token, int(f))
 
     def parse_float_literal(self) -> FloatExpression:
         token = self.next()
         value = token_value(token, self.source)
 
-        if value.startswith("0") and len(value.split(".")[0]) > 1:
+        # Catch invalid floats here instead of the lexer for better error messages.
+        if not _RE_FLOAT.fullmatch(value):
             raise JSONPathSyntaxError(
                 "invalid float",
                 token,

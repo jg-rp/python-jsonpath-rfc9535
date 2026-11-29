@@ -46,8 +46,14 @@ class BasicResolver(Resolver_):
 
     def _resolve(self, segments: Sequence[Segment]) -> Iterable[object]:
         nodes: Iterable[object] = [self.root]
+        i = 0
         for segment in segments:
-            nodes = self._resolve_segment(segment, nodes)
+            # Guard against potential `RecursionError` from deeply nested generator functions.
+            i += 1  # noqa: SIM113
+            if i % 100:
+                nodes = self._resolve_segment(segment, nodes)
+            else:
+                nodes = list(self._resolve_segment(segment, nodes))
         return nodes
 
     def _resolve_segment(
