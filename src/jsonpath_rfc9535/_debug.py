@@ -105,6 +105,7 @@ _expression_labels = {
     OR_EXPR: "Or",
     RELATIVE_QUERY_EXPR: "Relative",
     STRING_EXPR: "String",
+    GROUP_EXPR: "Group",
 }
 
 
@@ -136,7 +137,7 @@ def _debug_expression(
         ):
             pass
 
-        case (_ast.NOT_EXPR, _, expr):
+        case (_ast.NOT_EXPR | _ast.GROUP_EXPR, _, expr):
             yield from _debug_expression(expr, source, child_prefix, True)
 
         case (

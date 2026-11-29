@@ -175,6 +175,9 @@ class BasicResolver(Resolver_):
                 right_ = self._evaluate_expression(right, current_key, current_value)
                 return self.lt(right_, left_) or self.eq(left_, right_)
 
+            case (_ast.GROUP_EXPR, _, expr_):
+                return self._evaluate_expression(expr_, current_key, current_value)
+
             case (_ast.ABSOLUTE_QUERY_EXPR, _, segments):
                 return BasicNodeList(self.resolve(self.env, segments, self.root))
 
@@ -221,7 +224,7 @@ class BasicResolver(Resolver_):
 
             if IS_JSON_OBJECT(obj):
                 for key, val in obj.items():
-                    if isinstance(key, str) and IS_JSON_COMPOSITE(val):
+                    if isinstance(key, str) and IS_JSON_COMPOSITE(val):  # pyright: ignore[reportUnnecessaryIsInstance]
                         yield from visit_(val, depth + 1)
 
             elif IS_JSON_ARRAY(obj):

@@ -13,6 +13,7 @@ __all__ = (
     "FLOAT_EXPR",
     "FUNCTION_EXPR",
     "GE_EXPR",
+    "GROUP_EXPR",
     "GT_EXPR",
     "INDEX_SELECTOR",
     "INT_EXPR",
@@ -38,6 +39,7 @@ __all__ = (
     "FloatExpression",
     "FunctionExpression",
     "GeExpression",
+    "GroupExpression",
     "GtExpression",
     "IndexSelector",
     "IntExpression",
@@ -99,6 +101,7 @@ NULL_EXPR: Literal[20] = 20
 OR_EXPR: Literal[21] = 21
 RELATIVE_QUERY_EXPR: Literal[22] = 22
 STRING_EXPR: Literal[23] = 23
+GROUP_EXPR: Literal[24] = 24
 
 type Expression = (
     AbsoluteQueryExpression
@@ -118,6 +121,7 @@ type Expression = (
     | OrExpression
     | RelativeQueryExpression
     | StringExpression
+    | GroupExpression
 )
 
 type AbsoluteQueryExpression = tuple[Literal[7], Token, tuple[Segment, ...]]
@@ -137,3 +141,4 @@ type NullExpression = tuple[Literal[20], Token]
 type OrExpression = tuple[Literal[21], Token, Expression, Expression]
 type RelativeQueryExpression = tuple[Literal[22], Token, tuple[Segment, ...]]
 type StringExpression = tuple[Literal[23], Token, str]
+type GroupExpression = tuple[Literal[24], Token, Expression]

@@ -400,11 +400,25 @@ class StandardParser(Parser_):
         token = self.eat(TOKEN_EXCLAMATION)
         expr = self.parse_filter_expression(precedence=self.PREC_PREFIX)
         self.raise_for_not_compared(expr, expr[1])
+
+        if expr[0] not in (
+            ABSOLUTE_QUERY_EXPR,
+            RELATIVE_QUERY_EXPR,
+            GROUP_EXPR,
+            FUNCTION_EXPR,
+        ):
+            raise JSONPathSyntaxError(
+                "logical not op must be followed by a query, function or group expression",
+                token,
+                self.source,
+            )
+
         return (NOT_EXPR, span(token, expr[1]), expr)
 
     def parse_grouped_expression(self) -> Expression:
-        self.eat(TOKEN_LEFT_PAREN)
+        token = self.eat(TOKEN_LEFT_PAREN)
         expr = self.parse_filter_expression(precedence=self.PREC_LOWEST)
+        self.raise_for_not_compared(expr, expr[1])
         self.skip(TOKEN_TRIVIA)
 
         if self.kind() == TOKEN_EOI:
@@ -414,8 +428,7 @@ class StandardParser(Parser_):
                 self.source,
             )
 
-        self.eat(TOKEN_RIGHT_PAREN)
-        return expr
+        return (GROUP_EXPR, span(token, self.eat(TOKEN_RIGHT_PAREN)), expr)
 
     def parse_function_expression(self, name: str) -> FunctionExpression:
         name_token = self.next()

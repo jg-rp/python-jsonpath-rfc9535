@@ -180,6 +180,9 @@ class BasicResolverStrict(Resolver_):
                 right_ = self._evaluate_expression(right, current_key, current_value)
                 return self.lt(right_, left_) or self.eq(left_, right_)
 
+            case (_ast.GROUP_EXPR, _, expr_):
+                return self._evaluate_expression(expr_, current_key, current_value)
+
             case (_ast.ABSOLUTE_QUERY_EXPR, _, segments):
                 return BasicNodeList(self.resolve(self.env, segments, self.root))
 
@@ -226,7 +229,7 @@ class BasicResolverStrict(Resolver_):
 
             if type(obj) is dict:
                 for key, val in obj.items():
-                    if isinstance(key, str) and type(val) in (list, dict):
+                    if isinstance(key, str) and type(val) in (list, dict):  # pyright: ignore[reportUnnecessaryIsInstance]
                         yield from visit_(val, depth + 1)
 
             elif type(obj) is list:
