@@ -152,29 +152,38 @@ class Parser_(ABC):
             )
 
     def raise_for_not_comparable(self, expr: Expression, token: Token) -> None:
-        if self.is_query_expression(expr) and not self.is_singular_query(expr):
-            raise JSONPathTypeError(
-                "non-singular query is not comparable",
-                token,
-                self.source,
-            )
-
-        if expr[0] != FUNCTION_EXPR:
+        if self.is_query_expression(expr):
+            if not self.is_singular_query(expr):
+                raise JSONPathTypeError(
+                    "non-singular query is not comparable",
+                    token,
+                    self.source,
+                )
             return
 
-        name = expr[2]
-        func = self.env.functions.get(name)
+        if expr[0] == FUNCTION_EXPR:
+            name = expr[2]
+            func = self.env.functions.get(name)
 
-        if not func:
-            raise JSONPathNameError(
-                f"unknown function {name!r}",
-                token,
-                self.source,
-            )
+            if not func:
+                raise JSONPathNameError(
+                    f"unknown function {name!r}",
+                    token,
+                    self.source,
+                )
 
-        if func.return_type != VALUE_TYPE:
-            raise JSONPathTypeError(
-                f"result of {name!r} is not comparable",
+            if func.return_type != VALUE_TYPE:
+                raise JSONPathTypeError(
+                    f"result of {name!r} is not comparable",
+                    token,
+                    self.source,
+                )
+
+            return
+
+        if not self.is_literal_expression(expr):
+            raise JSONPathSyntaxError(
+                "expression is not comparable",
                 token,
                 self.source,
             )

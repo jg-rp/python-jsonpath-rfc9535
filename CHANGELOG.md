@@ -1,5 +1,21 @@
 # Python JSONPath RFC 9535 Change Log
 
+## Version 2.1.1 (unreleased)
+
+**Fixes**
+
+- Fixed detection of function expressions with a `ValueType` result that are not part of a comparison expression. Previously we allowed `ValueType` functions without a comparison if they were part of a prefix expression. Now we raise a `JSONPathTypeError`, as required by RFC 9535. See [#42](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/42).
+
+- Fixed a typo in the regular expression used for scanning shorthand names. Previously we were rejecting some names containing characters in the Unicode BMP. See [#40](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/40).
+
+- Fixed parsing of some int and float literal corner cases involving leading zeros. See [#39](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/39).
+
+- Added `JSONPathOverflowError`, which is now raised when extremely large integer literals can't be parsed. Previously a standard `OverflowError` was raised in such cases. See [#38](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/38).
+
+- Fixed handling of JSONPath expressions with many segments (hundreds). Previously we would get a `RecursionError` at evaluation time from deeply nested generator functions. Now we materialize internal node lists every 100 segments to avoid the recursion error. See [#37](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/37).
+
+- Improved detection of non-comparable expressions. See [#41](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/41).
+
 ## Version 2.1.0
 
 - Added support for PyPy 3.12 (as a result of removing the iregexp-check dependency).
