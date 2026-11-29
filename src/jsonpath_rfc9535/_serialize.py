@@ -24,6 +24,7 @@ _PREC_LOWEST = 1
 _PREC_LOGICAL_OR = 3
 _PREC_LOGICAL_AND = 4
 _PREC_PREFIX = 7
+_PREC_HIGHEST = 9
 
 
 def _canonical_segment(segment: Segment) -> str:
@@ -117,6 +118,9 @@ def _canonical_expression(expression: Expression, parent_precedence: int) -> str
             left_ = _canonical_expression(left, _PREC_LOWEST)
             right_ = _canonical_expression(right, _PREC_LOWEST)
             return f"{left_} >= {right_}"
+
+        case (_ast.GROUP_EXPR, _, expr_):
+            return _canonical_expression(expr_, _PREC_HIGHEST)
 
         case (_ast.ABSOLUTE_QUERY_EXPR, _, segments):
             return "$" + "".join(_canonical_segment(s) for s in segments)

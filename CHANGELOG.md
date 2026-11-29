@@ -16,6 +16,8 @@
 
 - Improved detection of non-comparable expressions. See [#41](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/41).
 
+- Fixed handling of `logical-not-op`. We now raise a `JSONPathSyntaxError` when `!` is not followed by a parenthesized expression, filter query or function expression. See [#41](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/41).
+
 ## Version 2.1.0
 
 - Added support for PyPy 3.12 (as a result of removing the iregexp-check dependency).

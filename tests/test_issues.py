@@ -112,17 +112,25 @@ def test_issue_39() -> None:
 
 
 def test_issue_41() -> None:
-    # with pytest.raises(jsonpath.JSONPathSyntaxError):
-    #     jsonpath.compile("$[?(@.a)==1]")
+    with pytest.raises(jsonpath.JSONPathSyntaxError):
+        jsonpath.compile("$[?(@.a)==1]")
 
-    # with pytest.raises(jsonpath.JSONPathSyntaxError):
-    #     jsonpath.compile("$[?(1)==1]")
+    with pytest.raises(jsonpath.JSONPathTypeError):
+        jsonpath.compile("$[?(1)==1]")
 
     with pytest.raises(jsonpath.JSONPathSyntaxError):
         jsonpath.compile("$[?(@.a==1)==true]")
 
-    # with pytest.raises(jsonpath.JSONPathSyntaxError):
-    #     jsonpath.compile("$[?!!@]")
+    with pytest.raises(jsonpath.JSONPathSyntaxError):
+        jsonpath.compile("$[?!!@]")
+
+    with pytest.raises(jsonpath.JSONPathTypeError):
+        jsonpath.compile("$[?!true]")
+
+    with pytest.raises(jsonpath.JSONPathTypeError):
+        jsonpath.compile("$[?!(true)]")
+
+    jsonpath.compile("$[?!((true==true))]")
 
 
 def test_issue_40() -> None:
