@@ -246,7 +246,10 @@ class Parser_(ABC):
                 self.source,
             )
 
-        n = int(value)
+        try:
+            n = int(value)
+        except ValueError as err:
+            raise JSONPathIndexError("index out of range", token, self.source) from err
 
         if n < self.env.min_index or n > self.env.max_index:
             raise JSONPathIndexError(

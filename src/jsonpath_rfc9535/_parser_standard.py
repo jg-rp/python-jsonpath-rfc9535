@@ -463,11 +463,16 @@ class StandardParser(Parser_):
 
         if token[0] == TOKEN_INT:
             # TOKEN_INT does not have an exponent
-            return (INT_EXPR, token, int(value))
+            try:
+                return (INT_EXPR, token, int(value))
+            except ValueError as err:
+                raise JSONPathOverflowError(
+                    "integer literal is too large", token, self.source
+                ) from err
 
         # TOKEN_INTEGER does have an exponent, so cast to float first.
         f = float(value)
-        if f == math.inf:
+        if math.isinf(f):
             raise JSONPathOverflowError(
                 "cannot convert float infinity to integer",
                 token,

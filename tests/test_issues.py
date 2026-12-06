@@ -1,6 +1,14 @@
+import sys
+
 import pytest
 
 import jsonpath_rfc9535 as jsonpath
+
+_INT_MAX_STR_DIGITS = getattr(sys, "get_int_max_str_digits", lambda: 0)()
+_LONG_INT_DIGITS = _INT_MAX_STR_DIGITS + 1 if _INT_MAX_STR_DIGITS else 4301
+_SKIP_UNLIMITED_INT = pytest.mark.skipif(
+    _INT_MAX_STR_DIGITS == 0, reason="integer string conversion is unlimited"
+)
 
 
 def test_issue_13() -> None:
@@ -141,3 +149,39 @@ def test_issue_42() -> None:
     # `length` must be compared
     with pytest.raises(jsonpath.JSONPathTypeError):
         jsonpath.compile("$[?!length(@)]")
+
+
+@pytest.mark.parametrize(
+    ("query", "expected_error"),
+    [
+        ("$[?@ == 1e309]", jsonpath.JSONPathOverflowError),
+        ("$[?@ == -1e309]", jsonpath.JSONPathOverflowError),
+        ("$[?@ == -1e400]", jsonpath.JSONPathOverflowError),
+        pytest.param(
+            "$[?@ == " + "1" * _LONG_INT_DIGITS + "]",
+            jsonpath.JSONPathOverflowError,
+            marks=_SKIP_UNLIMITED_INT,
+        ),
+        pytest.param(
+            "$[" + "2" * _LONG_INT_DIGITS + "]",
+            jsonpath.JSONPathIndexError,
+            marks=_SKIP_UNLIMITED_INT,
+        ),
+    ],
+)
+def test_issue_45(
+    query: str, expected_error: type[jsonpath.JSONPathError]
+) -> None:
+    try:
+        jsonpath.find(query, [1])
+    except expected_error:
+        return
+    except jsonpath.JSONPathError as exc:
+        print("ISSUE45_REGRESSION_FAILURE")
+        pytest.fail(f"wrong JSONPathError subclass: {type(exc).__name__}")
+    except (OverflowError, ValueError) as exc:
+        print("ISSUE45_REGRESSION_FAILURE")
+        pytest.fail(f"uncaught {type(exc).__name__}: {exc}")
+
+    print("ISSUE45_REGRESSION_FAILURE")
+    pytest.fail(f"did not raise {expected_error.__name__}")
