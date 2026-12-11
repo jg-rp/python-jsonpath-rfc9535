@@ -78,11 +78,11 @@ class BasicResolverStrict(Resolver_):
 
     def _resolve_selector(self, selector: Selector, obj: object) -> Iterable[object]:
         match selector:
-            case (_ast.NAME_SELECTOR, _, name):
+            case (_ast.NAME_SELECTOR, _, name, _):
                 if type(obj) is dict and name in obj:
                     yield obj[name]
 
-            case (_ast.INDEX_SELECTOR, _, index):
+            case (_ast.INDEX_SELECTOR, _, index, _):
                 if type(obj) is list and len(obj) >= abs(index) + int(index >= 0):
                     if index < 0 and len(obj) >= abs(index):
                         index = len(obj) + index
