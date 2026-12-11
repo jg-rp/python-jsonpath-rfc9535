@@ -998,6 +998,12 @@ invalid patterns are silently ignored.</p></li>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="jsonpath_rfc9535.JSONPathValueError">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">jsonpath_rfc9535.</span></span><span class="sig-name descname"><span class="pre">JSONPathValueError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Token</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#jsonpath_rfc9535.JSONPathValueError" title="Link to this definition">¶</a></dt>
+<dd><p>The exceptions raised when extremely large literals can’t be converted to a number.</p>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="jsonpath_rfc9535.JSONPathRecursionError">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">jsonpath_rfc9535.</span></span><span class="sig-name descname"><span class="pre">JSONPathRecursionError</span></span><a class="headerlink" href="#jsonpath_rfc9535.JSONPathRecursionError" title="Link to this definition">¶</a></dt>
 <dd><p>The exception raised when a recursion limit is reached.</p>
@@ -1142,6 +1148,7 @@ is reached by the descendant segment (<cite>..</cite>).</p>
 <li><a class="reference internal" href="#jsonpath_rfc9535.JSONPathSyntaxError"><code class="docutils literal notranslate"><span class="pre">JSONPathSyntaxError</span></code></a></li>
 <li><a class="reference internal" href="#jsonpath_rfc9535.JSONPathIndexError"><code class="docutils literal notranslate"><span class="pre">JSONPathIndexError</span></code></a></li>
 <li><a class="reference internal" href="#jsonpath_rfc9535.JSONPathTypeError"><code class="docutils literal notranslate"><span class="pre">JSONPathTypeError</span></code></a></li>
+<li><a class="reference internal" href="#jsonpath_rfc9535.JSONPathValueError"><code class="docutils literal notranslate"><span class="pre">JSONPathValueError</span></code></a></li>
 <li><a class="reference internal" href="#jsonpath_rfc9535.JSONPathRecursionError"><code class="docutils literal notranslate"><span class="pre">JSONPathRecursionError</span></code></a></li>
 </ul>
 </li>
