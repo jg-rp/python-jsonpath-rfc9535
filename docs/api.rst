@@ -61,5 +61,5 @@ Exceptions
 .. autoclass:: jsonpath_rfc9535.JSONPathSyntaxError
 .. autoclass:: jsonpath_rfc9535.JSONPathIndexError
 .. autoclass:: jsonpath_rfc9535.JSONPathTypeError
-.. autoclass:: jsonpath_rfc9535.JSONPathOverflowError
+.. autoclass:: jsonpath_rfc9535.JSONPathValueError
 .. autoclass:: jsonpath_rfc9535.JSONPathRecursionError

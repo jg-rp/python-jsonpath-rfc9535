@@ -83,7 +83,7 @@ class JSONPathTypeError(DetailedJSONPathError):
 
 
 class JSONPathValueError(DetailedJSONPathError):
-    """The exceptions raised when an extremely large literals can't be converted to a number."""
+    """The exceptions raised when extremely large literals can't be converted to a number."""
 
 
 class JSONPathRecursionError(JSONPathError):
