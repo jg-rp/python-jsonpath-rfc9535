@@ -18,7 +18,7 @@
 
 - Fixed handling of `logical-not-op`. We now raise a `JSONPathSyntaxError` when `!` is not followed by a parenthesized expression, filter query or function expression. See [#41](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/41).
 
-- Fixed detection of whitespace in bracket notation in singular queries. The spec disallows whitespace between square brackets and a name or index selector in a singular query. We now raise a `JSONPathTypeError` in such cases.
+- Fixed detection of whitespace in bracket notation used in singular queries. The spec disallows whitespace between square brackets and a name or index selector in a singular query. We now raise a `JSONPathTypeError` in such cases.
 
 ## Version 2.1.0
 
