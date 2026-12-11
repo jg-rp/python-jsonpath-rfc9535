@@ -13,6 +13,7 @@ from .exceptions import (
     JSONPathRecursionError,
     JSONPathSyntaxError,
     JSONPathTypeError,
+    JSONPathValueError,
 )
 from .functions import LOGICAL_TYPE, NODES_TYPE, VALUE_TYPE, ExpressionType
 from .query import JSONPathQuery
@@ -246,7 +247,10 @@ class Parser_(ABC):
                 self.source,
             )
 
-        n = int(value)
+        try:
+            n = int(value)
+        except ValueError as err:
+            raise JSONPathValueError(str(err), token, self.source)
 
         if n < self.env.min_index or n > self.env.max_index:
             raise JSONPathIndexError(

@@ -92,7 +92,7 @@ def test_issue_37() -> None:
 
 
 def test_issue_38() -> None:
-    with pytest.raises(jsonpath.JSONPathOverflowError):
+    with pytest.raises(jsonpath.JSONPathValueError):
         jsonpath.compile("$[?@ == 1e400]")
 
 
@@ -141,3 +141,14 @@ def test_issue_42() -> None:
     # `length` must be compared
     with pytest.raises(jsonpath.JSONPathTypeError):
         jsonpath.compile("$[?!length(@)]")
+
+
+def test_issue_45() -> None:
+    with pytest.raises(jsonpath.JSONPathValueError):
+        jsonpath.compile("$[?@ == -1e309]")
+
+    with pytest.raises(jsonpath.JSONPathValueError):
+        jsonpath.compile("$[?@ == " + "1" * 4301 + "]")
+
+    with pytest.raises(jsonpath.JSONPathValueError):
+        jsonpath.compile("$[" + "2" * 4301 + "]")

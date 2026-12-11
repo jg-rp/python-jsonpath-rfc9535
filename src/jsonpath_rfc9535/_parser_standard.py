@@ -10,9 +10,9 @@ from ._lexer import tokenize
 from ._parser import Parser_
 from ._tokens import *
 from .exceptions import (
-    JSONPathOverflowError,
     JSONPathRecursionError,
     JSONPathSyntaxError,
+    JSONPathValueError,
 )
 from .query import JSONPathQuery
 
@@ -472,12 +472,15 @@ class StandardParser(Parser_):
 
         if token[0] == TOKEN_INT:
             # TOKEN_INT does not have an exponent
-            return (INT_EXPR, token, int(value))
+            try:
+                return (INT_EXPR, token, int(value))
+            except ValueError as err:
+                raise JSONPathValueError(str(err), token, self.source) from err
 
         # TOKEN_INTEGER does have an exponent, so cast to float first.
         f = float(value)
-        if f == math.inf:
-            raise JSONPathOverflowError(
+        if math.isinf(f):
+            raise JSONPathValueError(
                 "cannot convert float infinity to integer",
                 token,
                 self.source,

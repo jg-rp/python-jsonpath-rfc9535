@@ -82,8 +82,8 @@ class JSONPathTypeError(DetailedJSONPathError):
     """The exceptions raised when a JSONPath query is not well typed."""
 
 
-class JSONPathOverflowError(DetailedJSONPathError):
-    """The exceptions raised when an extremely large float can't be converted to an integer."""
+class JSONPathValueError(DetailedJSONPathError):
+    """The exceptions raised when an extremely large literals can't be converted to a number."""
 
 
 class JSONPathRecursionError(JSONPathError):

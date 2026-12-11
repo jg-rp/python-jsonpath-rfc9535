@@ -10,7 +10,7 @@
 
 - Fixed parsing of some int and float literal corner cases involving leading zeros. See [#39](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/39).
 
-- Added `JSONPathOverflowError`, which is now raised when extremely large integer literals can't be parsed. Previously a standard `OverflowError` was raised in such cases. See [#38](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/38).
+- Added `JSONPathValueError`, which is now raised when extremely large numeric literals can't be parsed. Previously a standard `OverflowError` or `ValueError` was raised in such cases. See [#38](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/38).
 
 - Fixed handling of JSONPath expressions with many segments (hundreds). Previously we would get a `RecursionError` at evaluation time from deeply nested generator functions. Now we materialize internal node lists every 100 segments to avoid the recursion error. See [#37](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/37).
 
