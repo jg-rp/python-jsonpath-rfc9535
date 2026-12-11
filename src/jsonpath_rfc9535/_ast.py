@@ -77,9 +77,11 @@ type Selector = (
     NameSelector | IndexSelector | SliceSelector | WildcardSelector | FilterSelector
 )
 
+# bool in IndexSelector and NameSelector is a flag indicating that the selector
+# is safe for use in a singular query.
 type FilterSelector = tuple[Literal[2], Token, Expression]
-type IndexSelector = tuple[Literal[3], Token, int]
-type NameSelector = tuple[Literal[4], Token, str]
+type IndexSelector = tuple[Literal[3], Token, int, bool]
+type NameSelector = tuple[Literal[4], Token, str, bool]
 type SliceSelector = tuple[Literal[5], Token, slice]
 type WildcardSelector = tuple[Literal[6], Token]
 

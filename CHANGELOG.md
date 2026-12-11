@@ -1,6 +1,6 @@
 # Python JSONPath RFC 9535 Change Log
 
-## Version 2.1.1 (unreleased)
+## Version 2.2.0 (unreleased)
 
 **Fixes**
 
@@ -17,6 +17,8 @@
 - Improved detection of non-comparable expressions. See [#41](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/41).
 
 - Fixed handling of `logical-not-op`. We now raise a `JSONPathSyntaxError` when `!` is not followed by a parenthesized expression, filter query or function expression. See [#41](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/41).
+
+- Fixed detection of whitespace in bracket notation in singular queries. The spec disallows whitespace between square brackets and a name or index selector in a singular query. We now raise a `JSONPathTypeError` in such cases.
 
 ## Version 2.1.0
 

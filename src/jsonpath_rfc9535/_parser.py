@@ -434,7 +434,9 @@ class Parser_(ABC):
             if len(selectors) > 1:
                 return False
 
-            if selectors[0][0] in (NAME_SELECTOR, INDEX_SELECTOR):  # pyright: ignore[reportGeneralTypeIssues]
+            # The third item in IndexSelector and NameSelector is a flag indicating that
+            # the selector is safe for use in a singular query.
+            if selectors[0][0] in (NAME_SELECTOR, INDEX_SELECTOR) and selectors[0][3]:  # pyright: ignore[reportGeneralTypeIssues]
                 continue
 
             return False

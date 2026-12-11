@@ -75,11 +75,11 @@ class StandardResolver(Resolver_):
         obj = node[0]
 
         match selector:
-            case (_ast.NAME_SELECTOR, _, name):
+            case (_ast.NAME_SELECTOR, _, name, _):
                 if IS_JSON_OBJECT(obj) and name in obj:
                     yield self.new_child(node, name, obj[name])
 
-            case (_ast.INDEX_SELECTOR, _, index):
+            case (_ast.INDEX_SELECTOR, _, index, _):
                 if IS_JSON_ARRAY(obj) and len(obj) >= abs(index) + int(index >= 0):
                     if index < 0 and len(obj) >= abs(index):
                         index = len(obj) + index

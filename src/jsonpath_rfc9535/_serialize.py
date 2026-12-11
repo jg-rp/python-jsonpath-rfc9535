@@ -38,10 +38,10 @@ def _canonical_segment(segment: Segment) -> str:
 
 def _canonical_selector(selector: Selector) -> str:
     match selector:
-        case (_ast.NAME_SELECTOR, _, name):
+        case (_ast.NAME_SELECTOR, _, name, _):
             return canonical_string(name)
 
-        case (_ast.INDEX_SELECTOR, _, index):
+        case (_ast.INDEX_SELECTOR, _, index, _):
             return str(index)
 
         case (_ast.SLICE_SELECTOR, _, slice_):

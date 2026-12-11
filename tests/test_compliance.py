@@ -39,7 +39,10 @@ def test_invalid_selectors(case: Case) -> None:
 
 @pytest.fixture(scope="session", params=["strict", "native", "abstract"])
 def env(request: pytest.FixtureRequest) -> Iterable[jsonpath.JSONPathEnvironment]:
-    yield jsonpath.JSONPathEnvironment(composite_types=request.param)
+    env_ = jsonpath.JSONPathEnvironment(composite_types=request.param)
+    env_.functions["match"] = jsonpath.functions.Match(escape_anchors=True)
+    env_.functions["search"] = jsonpath.functions.Search(escape_anchors=True)
+    yield env_
 
 
 @pytest.mark.parametrize(

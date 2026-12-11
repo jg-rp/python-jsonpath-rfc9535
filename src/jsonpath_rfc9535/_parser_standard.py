@@ -134,7 +134,9 @@ class StandardParser(Parser_):
 
         if kind == TOKEN_WORD:
             token = self.next()
-            return ((NAME_SELECTOR, token, token_value(token, self.source)),), token
+            return (
+                (NAME_SELECTOR, token, token_value(token, self.source), True),
+            ), token
 
         if kind == TOKEN_ASTERISK:
             token = self.next()
@@ -151,14 +153,14 @@ class StandardParser(Parser_):
         selectors: list[Selector] = []
 
         while True:
-            self.skip(TOKEN_TRIVIA)
+            ws = self.skip(TOKEN_TRIVIA)
             kind = self.kind()
 
             if kind == TOKEN_RIGHT_BRACKET:
                 break
 
             if kind == TOKEN_INT:
-                selectors.append(self.parse_index_or_slice())
+                selectors.append(self.parse_index_or_slice(leading_ws=ws))
 
             elif kind in (
                 TOKEN_DOUBLE_QUOTED_STRING,
@@ -167,8 +169,14 @@ class StandardParser(Parser_):
                 TOKEN_SINGLE_QUOTED_ESC_STRING,
             ):
                 token = self.next()
+                singular_safe = not ws and self.kind() != TOKEN_TRIVIA
                 selectors.append(
-                    (NAME_SELECTOR, token, self.decode_string_literal(token))
+                    (
+                        NAME_SELECTOR,
+                        token,
+                        self.decode_string_literal(token),
+                        singular_safe,
+                    )
                 )
 
             elif kind == TOKEN_COLON:
@@ -228,14 +236,15 @@ class StandardParser(Parser_):
 
         return tuple(selectors), end_token
 
-    def parse_index_or_slice(self) -> Selector:
+    def parse_index_or_slice(self, *, leading_ws: bool) -> Selector:
         token = self.eat(TOKEN_INT)
         start_index = self.parse_i_json_int(token)
 
-        self.skip(TOKEN_TRIVIA)
+        ws = self.skip(TOKEN_TRIVIA)
 
         if self.kind() != TOKEN_COLON:
-            return (INDEX_SELECTOR, token, start_index)
+            singular_safe = not leading_ws and not ws
+            return (INDEX_SELECTOR, token, start_index, singular_safe)
 
         stop: int | None = None
         step: int | None = None

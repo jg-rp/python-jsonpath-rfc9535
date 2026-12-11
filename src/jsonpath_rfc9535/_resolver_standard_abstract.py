@@ -80,11 +80,11 @@ class StandardResolverAbstract(Resolver_):
         obj = node[0]
 
         match selector:
-            case (_ast.NAME_SELECTOR, _, name):
+            case (_ast.NAME_SELECTOR, _, name, _):
                 if isinstance(obj, Mapping) and name in obj:
                     yield self.new_child(node, name, obj[name])
 
-            case (_ast.INDEX_SELECTOR, _, index):
+            case (_ast.INDEX_SELECTOR, _, index, _):
                 if (
                     not isinstance(obj, (str, bytes))
                     and isinstance(obj, Sequence)
