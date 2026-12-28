@@ -44,6 +44,9 @@ class DetailedJSONPathError(JSONPathError):
 
     def _error_context(self, source: str, index: int) -> tuple[int, int, str]:
         lines = source.splitlines(keepends=True)
+        if not lines:
+            return 1, 0, ""
+
         cumulative_length = 0
         target_line_index = -1
 

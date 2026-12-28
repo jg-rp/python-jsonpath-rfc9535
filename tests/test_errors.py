@@ -93,3 +93,12 @@ def test_single_pipe(env: JSONPathEnvironment) -> None:
         JSONPathSyntaxError, match=re.escape("unexpected '|', did you mean '||'?")
     ):
         env.compile("$[?(@.a | @.b)]")
+
+
+def test_empty_query_error_context(env: JSONPathEnvironment) -> None:
+    with pytest.raises(JSONPathSyntaxError) as exc:
+        env.compile("")
+
+    message = str(exc.value)
+    assert "-> '' 1:0" in message
+    assert f"| ^ {exc.value.message}" in message
