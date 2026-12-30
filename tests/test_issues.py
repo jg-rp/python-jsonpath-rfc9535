@@ -162,3 +162,16 @@ def test_issue_49() -> None:
         jsonpath.compile("")
     except jsonpath.JSONPathError as err:
         assert str(err) == "unexpected empty query"
+
+
+def test_issue_50() -> None:
+    data: list[object] = [
+        {"id": "scalar", "a": False, "b": 0},
+        {"id": "array", "a": [False], "b": [0]},
+        {"id": "object", "a": {"n": 1}, "b": {"n": True}},
+        {"id": "equal", "a": [False], "b": [False]},
+    ]
+
+    query = "$[?@.a == @.b].id"
+
+    assert jsonpath.find(query, data).values() == ["equal"]

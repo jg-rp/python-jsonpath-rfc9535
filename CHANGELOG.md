@@ -4,6 +4,8 @@
 
 **Fixes**
 
+- Fixed deep equality tests in JSONPath queries. Previously we used JSON semantics when comparing scalar values, and Python semantics (`1 == True` and `0 == False`) when comparing composite values. Now we use JSON semantics at all depths when comparing composite values for equality. See [#50](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/50).
+
 - Fixed handling of empty queries. Previously `jsonpath.compile("")` would raise a `JSONPathSyntaxError` and its exception message would fail internally. Now we catch empty queries before trying to parse them and raise a `JSONPathError`. See [#49](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/49).
 
 ## Version 2.2.0

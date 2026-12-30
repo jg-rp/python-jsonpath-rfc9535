@@ -1,50 +1,72 @@
-"""Generate specialized JSONPath resolver implementations."""
+"""Generate specialized JSONPath implementations."""
 
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
 
+IDENTIFIER = r"[a-zA-Z_]\w*"
+EXPRESSION = rf"{IDENTIFIER}(?:\[{IDENTIFIER}\])*"
+
 ROOT = Path(__file__).resolve().parents[1]
+PACKAGE_DIR = ROOT / "src" / "jsonpath_rfc9535"
 
 TEMPLATES = (
     ("_resolver_basic.py", "BasicResolver"),
     ("_resolver_standard.py", "StandardResolver"),
 )
 
+DEEP_EQUAL_TEMPLATE = PACKAGE_DIR / "_deep_equal.py"
+
 CHECKS = {
     "strict": {
-        "IS_JSON_OBJECT(obj)": "type(obj) is dict",
-        "IS_JSON_ARRAY(obj)": "type(obj) is list",
-        "IS_JSON_COMPOSITE(val)": "type(val) in (list, dict)",
+        rf"IS_JSON_OBJECT\((?P<var>{IDENTIFIER})\)": "type({var}) is dict",
+        rf"IS_JSON_ARRAY\((?P<var>{IDENTIFIER})\)": "type({var}) is list",
+        rf"IS_JSON_COMPOSITE\((?P<var>{IDENTIFIER})\)": ("type({var}) in (list, dict)"),
+        rf"DEEP_EQUAL\((?P<left>{EXPRESSION}),\s*(?P<right>{EXPRESSION})\)": (
+            "deep_equal({left}, {right})"
+        ),
     },
     "native": {
-        "IS_JSON_OBJECT(obj)": "isinstance(obj, dict)",
-        "IS_JSON_ARRAY(obj)": "isinstance(obj, list)",
-        "IS_JSON_COMPOSITE(val)": "isinstance(val, (dict, list))",
+        rf"IS_JSON_OBJECT\((?P<var>{IDENTIFIER})\)": "isinstance({var}, dict)",
+        rf"IS_JSON_ARRAY\((?P<var>{IDENTIFIER})\)": "isinstance({var}, list)",
+        rf"IS_JSON_COMPOSITE\((?P<var>{IDENTIFIER})\)": (
+            "isinstance({var}, (dict, list))"
+        ),
+        rf"DEEP_EQUAL\((?P<left>{EXPRESSION}),\s*(?P<right>{EXPRESSION})\)": (
+            "deep_equal({left}, {right})"
+        ),
     },
     "abstract": {
-        "IS_JSON_OBJECT(obj)": "isinstance(obj, Mapping)",
-        "IS_JSON_ARRAY(obj)": (
-            "not isinstance(obj, (str, bytes)) and isinstance(obj, Sequence)"
+        rf"IS_JSON_OBJECT\((?P<var>{IDENTIFIER})\)": ("isinstance({var}, Mapping)"),
+        rf"IS_JSON_ARRAY\((?P<var>{IDENTIFIER})\)": (
+            "not isinstance({var}, (str, bytes)) and isinstance({var}, Sequence)"
         ),
-        "IS_JSON_COMPOSITE(val)": (
-            "not isinstance(val, (str, bytes)) and isinstance(val, (Mapping, Sequence))"
+        rf"IS_JSON_COMPOSITE\((?P<var>{IDENTIFIER})\)": (
+            "not isinstance({var}, (str, bytes)) "
+            "and isinstance({var}, (Mapping, Sequence))"
+        ),
+        rf"DEEP_EQUAL\((?P<left>{EXPRESSION}),\s*(?P<right>{EXPRESSION})\)": (
+            "deep_equal({left}, {right})"
         ),
     },
 }
 
 
 def replace(source: str, checks: dict[str, str]) -> str:
-    """Replace macros with their implementations."""
+    """Replace template macros with specialized implementations."""
 
-    for placeholder, sub in checks.items():
-        if placeholder not in source:
-            raise ValueError(f"no occurrences of {placeholder!r} found")
-
-        source = source.replace(placeholder, sub)
+    for pattern, replacement in checks.items():
+        source = re.sub(
+            pattern,
+            lambda match, replacement=replacement: replacement.format(
+                **match.groupdict()
+            ),
+            source,
+        )
 
     return source
 
@@ -56,33 +78,49 @@ def replace_class(
     version: str,
 ) -> str:
     """Rename the generated class and insert its generated docstring."""
-    sub = f"class {original_name}(Resolver_):"
 
-    if sub not in source:
-        raise ValueError(f"expected class {original_name!r}")
+    original = f"class {original_name}(Resolver_):"
+
+    if source.count(original) != 1:
+        raise ValueError(f"expected exactly one class {original_name!r}")
 
     description = f"A JSONPath resolver using {version} JSON type checks."
 
     return source.replace(
-        sub, f'class {generated_name}(Resolver_):\n    """{description}"""\n'
+        original,
+        f'class {generated_name}(Resolver_):\n    """{description}"""\n',
     )
 
 
-def generate(template_name: str, class_name: str, version: str) -> str:
-    """Generate one specialized resolver module."""
-    template_path = ROOT / "src" / "jsonpath_rfc9535" / template_name
+def generate(
+    template_name: str,
+    class_name: str,
+    version: str,
+) -> str:
+    """Generate one self-contained specialized resolver."""
 
-    source = replace(
-        template_path.read_text(encoding="utf-8"),
-        CHECKS[version],
+    checks = CHECKS[version]
+
+    resolver_source = replace(
+        (PACKAGE_DIR / template_name).read_text(encoding="utf-8"),
+        checks,
     )
 
-    source = replace_class(
-        source,
+    resolver_source = replace_class(
+        resolver_source,
         class_name,
         f"{class_name}{version.title()}",
         version,
     )
+
+    deep_equal_source = replace(
+        DEEP_EQUAL_TEMPLATE.read_text(encoding="utf-8"),
+        checks,
+    )
+
+    # Remove imports and TYPE_CHECKING
+    # Assumes `def deep_equal` is separated by three lines.
+    deep_equal_source = deep_equal_source.split("\n\n\n", 1)[1]
 
     header = (
         "# Automatically generated by tools/generate.py.\n"
@@ -90,7 +128,7 @@ def generate(template_name: str, class_name: str, version: str) -> str:
         "\n"
     )
 
-    return header + source
+    return header + resolver_source.rstrip() + "\n\n" + deep_equal_source.strip() + "\n"
 
 
 def format_source(source: str) -> str:
@@ -109,7 +147,7 @@ def format_source(source: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Generate specialized resolver implementations."
+        description="Generate specialized JSONPath implementations."
     )
     parser.add_argument(
         "--check",
@@ -118,7 +156,6 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    package_dir = ROOT / "src" / "jsonpath_rfc9535"
     stale_files: list[str] = []
 
     for template_name, class_name in TEMPLATES:
@@ -126,14 +163,15 @@ def main() -> int:
 
         for version in CHECKS:
             output_name = f"{template_stem}_{version}.py"
-            output_path = package_dir / output_name
+            output_path = PACKAGE_DIR / output_name
 
             generated = format_source(generate(template_name, class_name, version))
 
-            if output_path.exists():
-                current = output_path.read_text(encoding="utf-8")
-            else:
-                current = None
+            current = (
+                output_path.read_text(encoding="utf-8")
+                if output_path.exists()
+                else None
+            )
 
             if current == generated:
                 continue
