@@ -20,6 +20,13 @@ class DetailedJSONPathError(JSONPathError):
 
     def detailed_message(self) -> str:
         """Return an error message formatted with extra context info."""
+        message = self.message
+        if not isinstance(message, str):
+            message = ""
+
+        if not self.source:
+            return message
+
         span = token_value(self.token, self.source)
         line, col, current_line = self._error_context(self.source, self.token[1])
 
@@ -28,7 +35,7 @@ class DetailedJSONPathError(JSONPathError):
         pointer = (" " * col) + ("^" * max(length, 1))
 
         return (
-            f"{self.message}\n"
+            f"{message}\n"
             f"{pad} -> {self.source!r} {line}:{col}\n"
             f"{pad} |\n"
             f"{line} | {current_line}\n"

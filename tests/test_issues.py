@@ -152,3 +152,13 @@ def test_issue_45() -> None:
 
     with pytest.raises(jsonpath.JSONPathValueError):
         jsonpath.compile("$[" + "2" * 4301 + "]")
+
+
+def test_issue_49() -> None:
+    with pytest.raises(jsonpath.JSONPathError):
+        jsonpath.compile("")
+
+    try:
+        jsonpath.compile("")
+    except jsonpath.JSONPathError as err:
+        assert str(err) == "unexpected empty query"
