@@ -8,6 +8,8 @@
 
 - Fixed handling of empty queries. Previously `jsonpath.compile("")` would raise a `JSONPathSyntaxError` and its exception message would fail internally. Now we catch empty queries before trying to parse them and raise a `JSONPathError`. See [#49](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/49).
 
+- Fixed parentheses in serialized JSONPath queries. Previously we incorrectly removed parentheses following the logical not operator (`!`) when its operand was a comparison expression, resulting in the not operator binding to the left hand side of the comparison. Now we keep parentheses when needed. See [#52](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/52).
+
 ## Version 2.2.0
 
 **Fixes**

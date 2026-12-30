@@ -175,3 +175,12 @@ def test_issue_50() -> None:
     query = "$[?@.a == @.b].id"
 
     assert jsonpath.find(query, data).values() == ["equal"]
+
+
+def test_issue_53() -> None:
+    assert str(jsonpath.compile("$[?!(@.a == 1)]")) == "$[?!(@['a'] == 1)]"
+    assert str(jsonpath.compile("$[?!(@.a != 1)]")) == "$[?!(@['a'] != 1)]"
+    assert str(jsonpath.compile("$[?!(@.a < 1)]")) == "$[?!(@['a'] < 1)]"
+    assert str(jsonpath.compile("$[?!(@.a <= 1)]")) == "$[?!(@['a'] <= 1)]"
+    assert str(jsonpath.compile("$[?!(@.a > 1)]")) == "$[?!(@['a'] > 1)]"
+    assert str(jsonpath.compile("$[?(!(@.a >= 1))]")) == "$[?!(@['a'] >= 1)]"
