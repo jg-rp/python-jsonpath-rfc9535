@@ -1,5 +1,11 @@
 # Python JSONPath RFC 9535 Change Log
 
+## Version 2.2.1 (unreleased)
+
+**Fixes**
+
+- Fixed handling of empty queries. Previously `jsonpath.compile("")` would raise a `JSONPathSyntaxError` and its exception message would fail internally. Now we catch empty queries before trying to parse them and raise a `JSONPathError`. See [#49](https://github.com/jg-rp/python-jsonpath-rfc9535/issues/49).
+
 ## Version 2.2.0
 
 **Fixes**

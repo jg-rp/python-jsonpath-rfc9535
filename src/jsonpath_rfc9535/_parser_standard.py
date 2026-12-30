@@ -10,6 +10,7 @@ from ._lexer import tokenize
 from ._parser import Parser_
 from ._tokens import *
 from .exceptions import (
+    JSONPathError,
     JSONPathRecursionError,
     JSONPathSyntaxError,
     JSONPathValueError,
@@ -65,6 +66,9 @@ class StandardParser(Parser_):
 
     @classmethod
     def parse(cls, env: JSONPathEnvironment, source: str) -> JSONPathQuery:
+        if not source:
+            raise JSONPathError("unexpected empty query")
+
         try:
             segments = cls(env, source, tokenize(source)).parse_query()
         except RecursionError as err:
@@ -73,7 +77,7 @@ class StandardParser(Parser_):
         return JSONPathQuery(env, segments)
 
     def parse_query(self) -> tuple[Segment, ...]:
-        self.eat(TOKEN_DOLLAR)
+        self.eat(TOKEN_DOLLAR, message="expected the root identifier ('$')")
         segments = tuple(self.parse_segments())
         self.eat(TOKEN_EOI)
         return segments
