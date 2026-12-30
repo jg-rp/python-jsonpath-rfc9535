@@ -23,8 +23,8 @@ def canonical_path(segments: Sequence[Segment]) -> str:
 _PREC_LOWEST = 1
 _PREC_LOGICAL_OR = 3
 _PREC_LOGICAL_AND = 4
-_PREC_PREFIX = 7
-_PREC_HIGHEST = 9
+_PREC_GROUP = 9
+_PREC_PREFIX = 10
 
 
 def _canonical_segment(segment: Segment) -> str:
@@ -92,35 +92,59 @@ def _canonical_expression(expression: Expression, parent_precedence: int) -> str
         case (_ast.EQ_EXPR, _, left, right):
             left_ = _canonical_expression(left, _PREC_LOWEST)
             right_ = _canonical_expression(right, _PREC_LOWEST)
-            return f"{left_} == {right_}"
+            return (
+                f"({left_} == {right_})"
+                if parent_precedence > _PREC_LOWEST
+                else f"{left_} == {right_}"
+            )
 
         case (_ast.NE_EXPR, _, left, right):
             left_ = _canonical_expression(left, _PREC_LOWEST)
             right_ = _canonical_expression(right, _PREC_LOWEST)
-            return f"{left_} != {right_}"
+            return (
+                f"({left_} != {right_})"
+                if parent_precedence > _PREC_LOWEST
+                else f"{left_} != {right_}"
+            )
 
         case (_ast.LT_EXPR, _, left, right):
             left_ = _canonical_expression(left, _PREC_LOWEST)
             right_ = _canonical_expression(right, _PREC_LOWEST)
-            return f"{left_} < {right_}"
+            return (
+                f"({left_} < {right_})"
+                if parent_precedence > _PREC_LOWEST
+                else f"{left_} < {right_}"
+            )
 
         case (_ast.LE_EXPR, _, left, right):
             left_ = _canonical_expression(left, _PREC_LOWEST)
             right_ = _canonical_expression(right, _PREC_LOWEST)
-            return f"{left_} <= {right_}"
+            return (
+                f"({left_} <= {right_})"
+                if parent_precedence > _PREC_LOWEST
+                else f"{left_} <= {right_}"
+            )
 
         case (_ast.GT_EXPR, _, left, right):
             left_ = _canonical_expression(left, _PREC_LOWEST)
             right_ = _canonical_expression(right, _PREC_LOWEST)
-            return f"{left_} > {right_}"
+            return (
+                f"({left_} > {right_})"
+                if parent_precedence > _PREC_LOWEST
+                else f"{left_} > {right_}"
+            )
 
         case (_ast.GE_EXPR, _, left, right):
             left_ = _canonical_expression(left, _PREC_LOWEST)
             right_ = _canonical_expression(right, _PREC_LOWEST)
-            return f"{left_} >= {right_}"
+            return (
+                f"({left_} >= {right_})"
+                if parent_precedence > _PREC_LOWEST
+                else f"{left_} >= {right_}"
+            )
 
         case (_ast.GROUP_EXPR, _, expr_):
-            return _canonical_expression(expr_, _PREC_HIGHEST)
+            return _canonical_expression(expr_, _PREC_GROUP)
 
         case (_ast.ABSOLUTE_QUERY_EXPR, _, segments):
             return "$" + "".join(_canonical_segment(s) for s in segments)
