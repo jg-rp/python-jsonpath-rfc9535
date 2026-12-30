@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     def IS_JSON_COMPOSITE(
         obj: object,
     ) -> TypeGuard[Sequence[object] | Mapping[str, object]]: ...
+    def DEEP_EQUAL(left: object, right: object) -> bool: ...
 
 
 class StandardResolver(Resolver_):
@@ -236,3 +237,25 @@ class StandardResolver(Resolver_):
 
     def new_child(self, node: Node, key: str | int, value: object) -> Node:
         return (value, node[1] + (key,), node)
+
+    def eq(self, left: object, right: object) -> bool:
+        if type(left) is NodeList:
+            if len(left) == 0:
+                left = NOTHING
+            elif len(left) == 1:
+                left = left[0][0]
+            else:
+                return False
+
+        if type(right) is NodeList:
+            if len(right) == 0:
+                right = NOTHING
+            elif len(right) == 1:
+                right = right[0][0]
+            else:
+                return False
+
+        if left is NOTHING and right is NOTHING:
+            return True
+
+        return DEEP_EQUAL(left, right)

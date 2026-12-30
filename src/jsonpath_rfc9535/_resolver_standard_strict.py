@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     def IS_JSON_COMPOSITE(
         obj: object,
     ) -> TypeGuard[Sequence[object] | Mapping[str, object]]: ...
+    def DEEP_EQUAL(left: object, right: object) -> bool: ...
 
 
 class StandardResolverStrict(Resolver_):
@@ -241,3 +242,42 @@ class StandardResolverStrict(Resolver_):
 
     def new_child(self, node: Node, key: str | int, value: object) -> Node:
         return (value, node[1] + (key,), node)
+
+    def eq(self, left: object, right: object) -> bool:
+        if type(left) is NodeList:
+            if len(left) == 0:
+                left = NOTHING
+            elif len(left) == 1:
+                left = left[0][0]
+            else:
+                return False
+
+        if type(right) is NodeList:
+            if len(right) == 0:
+                right = NOTHING
+            elif len(right) == 1:
+                right = right[0][0]
+            else:
+                return False
+
+        if left is NOTHING and right is NOTHING:
+            return True
+
+        return deep_equal(left, right)
+
+
+def deep_equal(left: object, right: object) -> bool:
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+
+    if type(left) is dict and type(right) is dict:
+        return left.keys() == right.keys() and all(
+            deep_equal(left[k], right[k]) for k in left
+        )
+
+    if type(left) is list and type(right) is list:
+        return len(left) == len(right) and all(
+            deep_equal(x, y) for x, y in zip(left, right)
+        )
+
+    return left == right

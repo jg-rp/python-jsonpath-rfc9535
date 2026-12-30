@@ -50,7 +50,7 @@ def env(request: pytest.FixtureRequest) -> Iterable[jsonpath.JSONPathEnvironment
     [c for c in TEST_CASES if not c.invalid_selector],
     ids=operator.attrgetter("name"),
 )
-def test_basic_compliance(env: jsonpath.JSONPathEnvironment, case: Case) -> None:
+def test_compliance(env: jsonpath.JSONPathEnvironment, case: Case) -> None:
     nodes = env.find(case.selector, case.document)
 
     if case.results is not None:
